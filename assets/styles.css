@@ -20,7 +20,7 @@
 * { box-sizing: border-box; }
 .theme-toolbar { display: flex; justify-content: flex-end; padding-top: 10px; }
 .theme-toolbar .theme-toggle { min-height: 32px; padding: 5px 12px; font-size: 14px; }
-body { margin: 0; isolation: isolate; }
+body { margin: 0; isolation: isolate; overflow: hidden; }
 button, input { font: inherit; }
 button, a { touch-action: manipulation; }
 a { color: inherit; }
@@ -36,11 +36,28 @@ a { color: inherit; }
 }
 
 .page-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
     position: relative;
     z-index: 1;
     width: min(1180px, calc(100% - 48px));
     margin: 0 auto;
 }
+
+.fixed-top { flex-shrink: 0; }
+.content-scroll {
+    flex: 1;
+    min-height: 0;
+    margin: 0 -24px;
+    padding: 0 24px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+}
+body.settings-open .content-scroll { overflow: hidden; }
 
 .page-header {
     display: flex;
@@ -292,6 +309,7 @@ main:focus { outline: none; }
     .forest-background { background-image: url("./forest-mobile.webp"); }
     :root { --button-width: min(172px, calc((100vw - 70px) / 2)); }
     .page-shell { width: calc(100% - 24px); }
+    .content-scroll { margin-inline: -12px; padding-inline: 12px; }
     .page-header { margin-top: 10px; padding: 12px; }
     .search-field { gap: 8px; min-height: 54px; padding-right: 8px; padding-left: 12px; }
     .search-field svg { width: 19px; height: 19px; }
@@ -327,35 +345,44 @@ main:focus { outline: none; }
     --button-brand: rgb(156, 12, 19);
     --button-color: #790d13;
     --button-background: rgba(250, 228, 229, 0.9);
-    --surface: rgba(255, 250, 250, 0.66);
+    --surface: rgba(255, 250, 250, 0.93);
     --accent: #9c0c13;
-    background: #fff;
+    background: #48070f;
     -webkit-tap-highlight-color: rgba(156, 12, 19, 0.12);
 }
 [data-theme="sdu-red"] .forest-background {
-    /* Keep the forest texture's luminance, recolored with the exact SDU red. */
-    background-color: rgb(156, 12, 19);
-    background-blend-mode: luminosity;
+    /* A quiet forest texture over burgundy, with light at the upper left. */
+    background-color: #730b18;
+    background-blend-mode: multiply;
 }
-[data-theme="sdu-red"] .page-header { background: rgba(255, 250, 250, 0.28); border-color: rgba(255, 245, 245, 0.58); box-shadow: 0 14px 36px rgba(93, 13, 18, 0.12); }
+[data-theme="sdu-red"] .forest-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 12% 0%, rgba(186, 32, 48, 0.42), transparent 65%),
+        linear-gradient(155deg, transparent 20%, rgba(25, 0, 9, 0.58));
+}
+[data-theme="sdu-red"] .page-header { background: rgba(255, 248, 247, 0.87); border-color: rgba(255, 245, 245, 0.45); box-shadow: 0 14px 36px rgba(25, 0, 9, 0.2); }
 [data-theme="sdu-red"] h1 { color: #111; text-shadow: 0 2px 12px rgba(255, 250, 250, 0.75); }
 [data-theme="sdu-red"] h1 a:hover { color: inherit; }
 [data-theme="sdu-red"] h2,
 [data-theme="sdu-red"] h3 { color: #111; }
-[data-theme="sdu-red"] .section-card { border-color: rgba(156, 12, 19, 0.16); box-shadow: 0 18px 44px rgba(93, 13, 18, 0.14); }
-[data-theme="sdu-red"] .section-card:hover { box-shadow: 0 0 12px #0000001f; }
-[data-theme="sdu-red"] .section-heading { color: #111; background: rgba(255, 250, 250, 0.42); border-color: rgba(156, 12, 19, 0.2); }
+[data-theme="sdu-red"] .section-card { border-color: rgba(255, 245, 245, 0.5); box-shadow: 0 12px 32px rgba(25, 0, 9, 0.18); }
+[data-theme="sdu-red"] .section-card:hover { box-shadow: 0 18px 44px rgba(25, 0, 9, 0.26); }
+[data-theme="sdu-red"] .section-heading { color: #111; background: rgba(255, 250, 250, 0.35); border-color: rgba(156, 12, 19, 0.14); }
 [data-theme="sdu-red"] .site-link,
-[data-theme="sdu-red"] .reset-search { border-color: rgb(156, 12, 19); box-shadow: 0 6px 18px rgba(93, 13, 18, 0.1); }
+[data-theme="sdu-red"] .reset-search { border-color: rgb(156, 12, 19); box-shadow: 0 3px 10px rgba(93, 13, 18, 0.055); }
 [data-theme="sdu-red"] .site-link:hover,
-[data-theme="sdu-red"] .reset-search:hover { border-color: var(--brand); box-shadow: 0 12px 24px rgba(156, 12, 19, 0.24); }
+[data-theme="sdu-red"] .reset-search:hover { border-color: var(--brand); box-shadow: 0 8px 20px rgba(156, 12, 19, 0.18); }
 [data-theme="sdu-red"] .search-field,
 [data-theme="sdu-red"] .settings-action,
 [data-theme="sdu-red"] .settings-trigger,
 [data-theme="sdu-red"] .favorites-filter { border-color: rgba(156, 12, 19, 0.3); }
 [data-theme="sdu-red"] .search-field:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(156, 12, 19, 0.15); }
 [data-theme="sdu-red"] .search-field input::placeholder { color: #866367; }
-[data-theme="sdu-red"] .search-status { color: var(--muted); }
+[data-theme="sdu-red"] .search-status,
+[data-theme="sdu-red"] .page-footer { color: #f6dedf; }
+[data-theme="sdu-red"] .theme-toggle:focus-visible { outline-color: #fff; }
 [data-theme="sdu-red"] .clear-search:hover,
 [data-theme="sdu-red"] .settings-trigger:hover,
 [data-theme="sdu-red"] .settings-action:hover:not(:disabled),

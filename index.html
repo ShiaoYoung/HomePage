@@ -24,14 +24,16 @@
                     history.replaceState(history.state, "", url.href);
                 }
                 window.scrollTo(0, 0);
+                const content = document.getElementById("main");
+                if (content) content.scrollTop = 0;
             };
 
             showPageTop();
             window.addEventListener("pageshow", showPageTop);
         })();
     </script>
-    <link rel="stylesheet" href="./assets/styles.css?v=20261113-themes2">
-    <script src="./assets/navigation.js?v=20261113-themes2" defer></script>
+    <link rel="stylesheet" href="./assets/styles.css?v=20261117-global-scroll">
+    <script src="./assets/navigation.js?v=20261117-global-scroll" defer></script>
 </head>
 
 <body>
@@ -39,16 +41,16 @@
     <a class="skip-link" href="#main">跳到导航内容</a>
 
     <div class="page-shell">
-        <div class="theme-toolbar">
-            <button id="theme-toggle" class="settings-action theme-toggle" type="button"
-                aria-label="山大红主题" aria-pressed="false">山大红</button>
-        </div>
-        <header class="page-header">
-            <h1><a href="https://shiaoyoung.github.io" target="_blank" rel="noopener noreferrer"
-                    aria-label="打开 ShiaoYoung 的主页（新标签页）">ShiaoYoung</a><span>·导航</span></h1>
-        </header>
+        <div class="fixed-top">
+            <div class="theme-toolbar">
+                <button id="theme-toggle" class="settings-action theme-toggle" type="button"
+                    aria-label="山大红主题" aria-pressed="false">山大红</button>
+            </div>
+            <header class="page-header">
+                <h1><a href="https://shiaoyoung.github.io" target="_blank" rel="noopener noreferrer"
+                        aria-label="打开 ShiaoYoung 的主页（新标签页）">ShiaoYoung</a><span>·导航</span></h1>
+            </header>
 
-        <main id="main" tabindex="-1">
             <section class="search-panel" aria-labelledby="search-heading">
                 <h2 id="search-heading" class="sr-only">查找站点</h2>
                 <form id="search-form" role="search">
@@ -65,7 +67,9 @@
                 </form>
                 <p id="search-status" class="search-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
             </section>
+        </div>
 
+        <main id="main" class="content-scroll" tabindex="-1">
             <section id="favorites" class="section-card favorites" aria-labelledby="favorites-heading">
                 <div class="section-heading">
                     <h2 id="favorites-heading">常用</h2>
@@ -86,9 +90,8 @@
             <noscript>
                 <p class="section-card">请启用 JavaScript 以显示分类导航和站内搜索。</p>
             </noscript>
+            <footer class="page-footer">ShiaoYoung 的个人导航 <span aria-hidden="true">·</span> © <span id="year">2026</span></footer>
         </main>
-
-        <footer class="page-footer">ShiaoYoung 的个人导航 <span aria-hidden="true">·</span> © <span id="year">2026</span></footer>
     </div>
 
     <dialog id="favorites-settings" class="settings-dialog" aria-labelledby="favorites-settings-title"

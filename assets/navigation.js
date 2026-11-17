@@ -464,6 +464,22 @@
   settingsOverlay.setAttribute("aria-hidden", "true");
   document.body.append(settingsOverlay);
   const settingsAreOpen = () => settingsDialog.hasAttribute("open");
+  const contentScroll = document.getElementById("main");
+  // Wheel gestures over the fixed header or outer gutters control the content too.
+  document.addEventListener("wheel", (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.shiftKey || settingsAreOpen() ||
+        contentScroll.contains(event.target) || !event.deltaY ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+
+    let distance = event.deltaY;
+    if (event.deltaMode === 1) {
+      distance *= parseFloat(getComputedStyle(contentScroll).lineHeight) || 16;
+    } else if (event.deltaMode === 2) {
+      distance *= contentScroll.clientHeight;
+    }
+    event.preventDefault();
+    contentScroll.scrollTop += distance;
+  }, { passive: false });
   const finishClosingSettings = () => {
     settingsOverlay.hidden = true;
     document.body.classList.remove("settings-open");
@@ -738,6 +754,7 @@
       ? `找到 ${resultCount} 个相关站点`
       : "";
     searchStatus.hidden = !searching;
+    document.getElementById("main").scrollTop = 0;
   };
 
   const resetSearch = () => {
