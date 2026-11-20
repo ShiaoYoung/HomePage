@@ -2,19 +2,55 @@
 
 (() => {
   const themeToggle = document.querySelector("#theme-toggle");
+  const changeCampusPhoto = document.querySelector("#change-campus-photo");
   const themeStorageKey = "shiaoyoung.homepage.theme.v1";
+  const campusPhotos = [
+    "sdu-campus-gate.webp",
+    "sdu-campus-panorama.webp",
+    "sdu-campus-5.webp",
+    "sdu-campus-7.webp",
+  ];
+  const campusPhotoKey = "shiaoyoung.homepage.campus-photo";
+  const root = document.documentElement;
+  let currentCampusPhoto;
+
+  const chooseCampusPhoto = () => {
+    let previousPhoto = currentCampusPhoto;
+    if (!previousPhoto) {
+      try {
+        previousPhoto = sessionStorage.getItem(campusPhotoKey);
+      } catch { /* There is no stored photo to exclude. */ }
+    }
+
+    const candidates = campusPhotos.filter((photo) => photo !== previousPhoto);
+    const photo = candidates[Math.floor(Math.random() * candidates.length)];
+    const url = new URL(`./assets/${photo}`, document.baseURI);
+    currentCampusPhoto = photo;
+    root.style.setProperty("--campus-photo", `url(${JSON.stringify(url.href)})`);
+
+    try {
+      sessionStorage.setItem(campusPhotoKey, photo);
+    } catch { /* The selected photo still works for this visit. */ }
+  };
+
   const applyTheme = (theme) => {
     const red = theme === "sdu-red";
-    if (red) document.documentElement.dataset.theme = "sdu-red";
-    else document.documentElement.removeAttribute("data-theme");
+    if (red) {
+      if (!currentCampusPhoto) chooseCampusPhoto();
+      root.dataset.theme = "sdu-red";
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    changeCampusPhoto.hidden = !red;
     themeToggle.textContent = red ? "森林绿" : "山大红";
     themeToggle.title = red ? "切换到森林绿主题" : "切换到山大红主题";
     themeToggle.setAttribute("aria-pressed", String(red));
     document.querySelector('meta[name="theme-color"]').content = red ? "#9c0c13" : "#1f604b";
   };
-  applyTheme(document.documentElement.dataset.theme);
+  applyTheme(root.dataset.theme);
+  changeCampusPhoto.addEventListener("click", chooseCampusPhoto);
   themeToggle.addEventListener("click", () => {
-    const theme = document.documentElement.dataset.theme === "sdu-red" ? "forest" : "sdu-red";
+    const theme = root.dataset.theme === "sdu-red" ? "forest" : "sdu-red";
     applyTheme(theme);
     try { localStorage.setItem(themeStorageKey, theme); } catch { /* Switching still works for this visit. */ }
   });
