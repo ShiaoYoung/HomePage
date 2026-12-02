@@ -348,6 +348,7 @@
               "https://www.doubao.com/chat/",
               "doubao 字节",
             ),
+            site("Qwen", " 千问", "https://www.qianwen.com", "Qwen 阿里"),
             site(
               "wenxin",
               "文心一言",
